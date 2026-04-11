@@ -14,46 +14,58 @@
 
 + (void)load
 {
-    SEL originSelector = NSSelectorFromString(@"dealloc");
-    SEL exchangeSelector = NSSelectorFromString(@"zxx_load");
-    Method originMethod = class_getInstanceMethod([self class], originSelector);
-    Method exchangeMethod = class_getInstanceMethod([self class], exchangeSelector);
-    
-    BOOL addResult = class_addMethod([self class], NSSelectorFromString(@"dealloc"), method_getImplementation(exchangeMethod), method_getTypeEncoding(exchangeMethod));
-    if (addResult) {
-        class_replaceMethod([self class], NSSelectorFromString(@"zxx_load"), method_getImplementation(originMethod), method_getTypeEncoding(originMethod));
-    }
-    else{
-        method_exchangeImplementations(originMethod, exchangeMethod);
-    }
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{        
+        SEL originSelector = NSSelectorFromString(@"dealloc");
+        SEL exchangeSelector = NSSelectorFromString(@"zxx_dealloc");
+        Method originMethod = class_getInstanceMethod([self class], originSelector);
+        Method exchangeMethod = class_getInstanceMethod([self class], exchangeSelector);
+        
+        BOOL addResult = class_addMethod([self class], originSelector, method_getImplementation(exchangeMethod), method_getTypeEncoding(exchangeMethod));
+        if (addResult) {
+            class_replaceMethod([self class], exchangeSelector, method_getImplementation(originMethod), method_getTypeEncoding(originMethod));
+        }
+        else{
+            method_exchangeImplementations(originMethod, exchangeMethod);
+        }
+    });
 }
 
 - (void)setHeader:(XXFreshAnimationHeader *)header
 {
-    objc_setAssociatedObject(self, @selector(header), header, OBJC_ASSOCIATION_RETAIN);
+    objc_setAssociatedObject(self, @selector(header), header, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
 - (XXFreshAnimationHeader *)header
 {
-    return  objc_getAssociatedObject(self, @selector(header));
+    return objc_getAssociatedObject(self, @selector(header));
 }
 
 - (void)addRefreshHeaderWithHandler:(void (^)())handler {
+    // 先移除旧的header
+    if (self.header) {
+        [self.header removeFromSuperview];
+        self.header = nil;
+    }
+    
     XXFreshAnimationHeader *header = [XXFreshAnimationHeader new];
     header.refreshHandler = handler;
     self.header = header;
-    header.center = CGPointMake(self.center.x, header.center.y);
+    header.center = CGPointMake(self.bounds.size.width / 2.0, header.center.y);
     [self insertSubview:header atIndex:0];
 }
 
-- (void)zxx_load{
+- (void)zxx_dealloc{
     @try {
-        [self removeObserver:self.header forKeyPath:@"contentOffset"];
-        self.header = nil;
+        if (self.header) {
+            [self removeObserver:self.header forKeyPath:@"contentOffset"];
+            [self removeObserver:self.header forKeyPath:@"isDragging"];
+            self.header = nil;
+        }
     } @catch (NSException *exception) {
-        
+        NSLog(@"移除观察者异常: %@", exception);
     } @finally {
-        [self zxx_load];
+        [self zxx_dealloc];
     }
 }
 
