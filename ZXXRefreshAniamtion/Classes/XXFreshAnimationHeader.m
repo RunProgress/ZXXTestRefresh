@@ -131,18 +131,18 @@ const CGFloat XXRefreshTransitionRang = 5.0f;
     [super willMoveToSuperview:newSuperview];
     if (newSuperview) {
         if ([newSuperview isKindOfClass:[UIScrollView class]]) {
-             self.observeScrollView = (UIScrollView *)newSuperview;
+            self.observeScrollView = (UIScrollView *)newSuperview;
             [self.observeScrollView addObserver:self forKeyPath:@"contentOffset" options:NSKeyValueObservingOptionNew context:nil];
-            [self.observeScrollView addObserver:self forKeyPath:@"isDragging" options:NSKeyValueObservingOptionNew context:nil];
         }
     }
     else {
         @try {
-            [self.observeScrollView removeObserver:self forKeyPath:@"contentOffset"];
+            if (self.observeScrollView) {
+                [self.observeScrollView removeObserver:self forKeyPath:@"contentOffset"];
+                self.observeScrollView = nil;
+            }
         } @catch (NSException *exception) {
             
-        } @finally {
-            NSLog(@"移除观察者失败");
         }
     }
 }
@@ -180,7 +180,6 @@ const CGFloat XXRefreshTransitionRang = 5.0f;
 - (void)endRefreshing
 {
     _isRefreshing = NO;
-    NSLog(@"下拉刷新 完毕");
     [UIView animateWithDuration:0.5 animations:^{
         UIEdgeInsets inset = self.observeScrollView.contentInset;
         inset.top = 0;
@@ -196,7 +195,6 @@ const CGFloat XXRefreshTransitionRang = 5.0f;
 
 - (void)refreshAnimation
 {
-    NSLog(@"--- %lf", _pullDistance);
     CGRect frame = self.frame;
     if (!_isRefreshing) {
         if (_pullDistance < XXRefreshSize) {

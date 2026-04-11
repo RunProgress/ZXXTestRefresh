@@ -15,13 +15,13 @@
 + (void)load
 {
     SEL originSelector = NSSelectorFromString(@"dealloc");
-    SEL exchangeSelector = NSSelectorFromString(@"zxx_load");
+    SEL exchangeSelector = NSSelectorFromString(@"zxx_dealloc");
     Method originMethod = class_getInstanceMethod([self class], originSelector);
     Method exchangeMethod = class_getInstanceMethod([self class], exchangeSelector);
     
-    BOOL addResult = class_addMethod([self class], NSSelectorFromString(@"dealloc"), method_getImplementation(exchangeMethod), method_getTypeEncoding(exchangeMethod));
+    BOOL addResult = class_addMethod([self class], originSelector, method_getImplementation(exchangeMethod), method_getTypeEncoding(exchangeMethod));
     if (addResult) {
-        class_replaceMethod([self class], NSSelectorFromString(@"zxx_load"), method_getImplementation(originMethod), method_getTypeEncoding(originMethod));
+        class_replaceMethod([self class], exchangeSelector, method_getImplementation(originMethod), method_getTypeEncoding(originMethod));
     }
     else{
         method_exchangeImplementations(originMethod, exchangeMethod);
@@ -46,14 +46,16 @@
     [self insertSubview:header atIndex:0];
 }
 
-- (void)zxx_load{
+- (void)zxx_dealloc{
     @try {
-        [self removeObserver:self.header forKeyPath:@"contentOffset"];
-        self.header = nil;
+        if (self.header) {
+            [self removeObserver:self.header forKeyPath:@"contentOffset"];
+            self.header = nil;
+        }
     } @catch (NSException *exception) {
         
     } @finally {
-        [self zxx_load];
+        [self zxx_dealloc];
     }
 }
 
