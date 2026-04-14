@@ -1,29 +1,57 @@
-# ZXXRefreshAniamtion
+# React + TypeScript + Vite
 
-[![CI Status](https://img.shields.io/travis/RunProgress/ZXXRefreshAniamtion.svg?style=flat)](https://travis-ci.org/RunProgress/ZXXRefreshAniamtion)
-[![Version](https://img.shields.io/cocoapods/v/ZXXRefreshAniamtion.svg?style=flat)](https://cocoapods.org/pods/ZXXRefreshAniamtion)
-[![License](https://img.shields.io/cocoapods/l/ZXXRefreshAniamtion.svg?style=flat)](https://cocoapods.org/pods/ZXXRefreshAniamtion)
-[![Platform](https://img.shields.io/cocoapods/p/ZXXRefreshAniamtion.svg?style=flat)](https://cocoapods.org/pods/ZXXRefreshAniamtion)
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Example
+Currently, two official plugins are available:
 
-To run the example project, clone the repo, and run `pod install` from the Example directory first.
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-## Requirements
+## Expanding the ESLint configuration
 
-## Installation
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-ZXXRefreshAniamtion is available through [CocoaPods](https://cocoapods.org). To install
-it, simply add the following line to your Podfile:
-
-```ruby
-pod 'ZXXRefreshAniamtion'
+```js
+export default tseslint.config({
+  extends: [
+    // Remove ...tseslint.configs.recommended and replace with this
+    ...tseslint.configs.recommendedTypeChecked,
+    // Alternatively, use this for stricter rules
+    ...tseslint.configs.strictTypeChecked,
+    // Optionally, add this for stylistic rules
+    ...tseslint.configs.stylisticTypeChecked,
+  ],
+  languageOptions: {
+    // other options...
+    parserOptions: {
+      project: ['./tsconfig.node.json', './tsconfig.app.json'],
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+})
 ```
 
-## Author
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
-RunProgress, zhangxo0514@163.com
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
 
-## License
-
-ZXXRefreshAniamtion is available under the MIT license. See the LICENSE file for more info.
+export default tseslint.config({
+  extends: [
+    // other configs...
+    // Enable lint rules for React
+    reactX.configs['recommended-typescript'],
+    // Enable lint rules for React DOM
+    reactDom.configs.recommended,
+  ],
+  languageOptions: {
+    // other options...
+    parserOptions: {
+      project: ['./tsconfig.node.json', './tsconfig.app.json'],
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+})
+```
